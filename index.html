@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de No Conformes</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #004481;
+      --secondary: #f4f7fb;
+      --text: #24303f;
+      --border: #d9e2ec;
+      --success: #1f8f4d;
+      --danger: #c0392b;
+      --muted: #6b7785;
+      --white: #ffffff;
+      --soft-blue: #eaf3fb;
+      --soft-green: #edf8f2;
+      --soft-yellow: #fff3cd;
+      --soft-red: #f8d7da;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background: #eaf0f6;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(8, 42, 79, 0.12);
+      padding: 28px;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      color: var(--primary);
+      font-size: 1.82rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin: 8px 0 24px;
+      font-size: 0.98rem;
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 0 0 22px;
+      background: var(--secondary);
+    }
+
+    legend {
+      padding: 0 10px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .full-width { grid-column: 1 / -1; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 650;
+      margin-bottom: 6px;
+      color: #334e68;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #c8d4e3;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(0, 68, 129, 0.14);
+      border-color: var(--primary);
+    }
+
+    .hint {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+
+    .notice {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      line-height: 1.55;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .metric-card .label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .chip-blue { background: var(--soft-blue); color: #1f4d74; }
+    .chip-green { background: var(--soft-green); color: #22633d; }
+    .chip-yellow { background: var(--soft-yellow); color: #735300; }
+    .chip-red { background: var(--soft-red); color: #721c24; }
+    .chip-gray { background: #eef2f7; color: #475569; }
+
+    .firmas-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .firma-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .firma-pad {
+      width: 100%;
+      height: 180px;
+      border: 2px dashed #98b2ca;
+      border-radius: 12px;
+      background: #fff;
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    .firma-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .firma-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .btn-primary, .btn-secondary, .btn-danger {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+
+    .btn-primary:hover, .btn-secondary:hover, .btn-danger:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--success);
+      color: #fff;
+      width: 100%;
+      padding: 15px;
+      font-size: 1.04rem;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .form-grid,
+      .form-grid-3,
+      .form-grid-4,
+      .summary-grid,
+      .firmas-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>REGISTRO DE NO CONFORMES</h1>
+    <div class="subtitle">Formato web para el reporte inicial de no conformidades aplicable a cualquier área</div>
+
+    <form id="formNoConforme">
+      <fieldset>
+        <legend>Datos del documento</legend>
+        <div class="form-grid-4">
+          <div class="form-group">
+            <label for="codigoDocumento">Código</label>
+            <input type="text" id="codigoDocumento" value="GC-RE-010" readonly />
+            <div class="hint">Dato controlado del documento. No editable.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="versionDocumento">Versión</label>
+            <input type="text" id="versionDocumento" value="1" readonly />
+            <div class="hint">Dato controlado del documento. No editable.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="fechaActualizacion">Fecha de actualización</label>
+            <input type="text" id="fechaActualizacion" value="08/04/2026" readonly />
+            <div class="hint">Dato controlado del documento. No editable.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="procesoDocumento">Proceso</label>
+            <input type="text" id="procesoDocumento" value="Gestión de calidad" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Instrucciones</legend>
+        <div class="notice">
+          Registre aquí cualquier <strong>no conformidad</strong> detectada en cualquier área de la organización. Este formato está pensado solo para el <strong>reporte inicial</strong> de la no conformidad, dejando evidencia de lo sucedido, su origen, su impacto, la contención aplicada y la persona que la recibe. Las acciones correctivas y el seguimiento pueden manejarse en un formato aparte.
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Resumen visual</legend>
+        <div class="summary-grid">
+          <div class="metric-card">
+            <div class="label">Clasificación</div>
+            <div id="chipClasificacion" class="chip chip-gray">Sin definir</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Impacto</div>
+            <div id="chipImpacto" class="chip chip-gray">Sin definir</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Estado</div>
+            <div id="chipEstado" class="chip chip-gray">Sin definir</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Área</div>
+            <div id="chipArea" class="chip chip-blue">Sin definir</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Información general</legend>
+        <div class="form-grid-4">
+          <div class="form-group">
+            <label for="fechaReporte">Fecha del reporte</label>
+            <input type="date" id="fechaReporte" required />
+          </div>
+
+          <div class="form-group">
+            <label for="area">Área / proceso donde se detecta</label>
+            <input type="text" id="area" placeholder="Escriba el área o proceso" required />
+          </div>
+
+          <div class="form-group">
+            <label for="reportadoPor">Reportado por</label>
+            <input type="text" id="reportadoPor" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cargoReporta">Cargo</label>
+            <input type="text" id="cargoReporta" required />
+          </div>
+
+          <div class="form-group">
+            <label for="origenNc">Origen de la no conformidad</label>
+            <select id="origenNc" required>
+              <option value="">Seleccione</option>
+              <option>Auditoría interna</option>
+              <option>Auditoría externa</option>
+              <option>Recepción</option>
+              <option>Proceso interno</option>
+              <option>Inspección de calidad</option>
+              <option>Queja o reclamo</option>
+              <option>Proveedor</option>
+              <option>Documento o registro</option>
+              <option>Equipo / infraestructura</option>
+              <option>Otro</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="clasificacionNc">Clasificación</label>
+            <select id="clasificacionNc" required>
+              <option value="">Seleccione</option>
+              <option>Menor</option>
+              <option>Mayor</option>
+              <option>Crítica</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="impactoNc">Impacto</label>
+            <select id="impactoNc" required>
+              <option value="">Seleccione</option>
+              <option>Documental</option>
+              <option>Proceso</option>
+              <option>Producto</option>
+              <option>Trazabilidad</option>
+              <option>Proveedor</option>
+              <option>Regulatorio</option>
+              <option>Cliente</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="estadoNc">Estado</label>
+            <select id="estadoNc" required>
+              <option value="">Seleccione</option>
+              <option>Abierta</option>
+              <option>En análisis</option>
+              <option>En acción</option>
+              <option>Cerrada</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="recibidoPor">Recibido por</label>
+            <input type="text" id="recibidoPor" placeholder="Nombre de quien recibe la no conformidad" required />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Descripción de la no conformidad</legend>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="descripcionNc">Descripción de la no conformidad</label>
+            <div class="hint">Describa, datos relevantes para llevar la trazabilidad del caso, ejem, lote, referencia, caso, proyecto, formato y describa lo sucedido.</div>
+            <textarea id="descripcionNc" placeholder="Describa, datos relevantes para llevar la trazabilidad del caso, ejem, lote, referencia, caso, proyecto, formato y describa lo sucedido." required></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="evidenciaObjetiva">Evidencia objetiva</label>
+            <textarea id="evidenciaObjetiva" placeholder="Indique datos verificables: registros, inspección, hallazgo, fotografías, lote, fecha, documento, evidencia observada." required></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="disposicionProducto">Disposición del producto / material afectado</label>
+            <textarea id="disposicionProducto" placeholder="Ej. segregado, retenido, reprocesado, descartado, pendiente de evaluación o no aplica."></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contención inmediata y análisis inicial</legend>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="contencionInmediata">Acción de contención inmediata</label>
+            <textarea id="contencionInmediata" placeholder="Qué se hizo de inmediato para controlar la situación."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="analisisCausa">Análisis de causa inicial</label>
+            <textarea id="analisisCausa" placeholder="Si ya se conoce, describa la causa inicial o la posible causa observada."></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Firmas digitales</legend>
+        <div class="firmas-grid">
+          <div class="firma-card">
+            <label>Firma de quien reporta</label>
+            <canvas id="firmaReporta" class="firma-pad"></canvas>
+            <div class="firma-actions">
+              <span class="firma-note">Firma sobre el recuadro.</span>
+              <button type="button" class="btn-danger" data-clear-signature="firmaReporta">Limpiar firma</button>
+            </div>
+          </div>
+
+          <div class="firma-card">
+            <label>Firma de quien recibe la no conformidad</label>
+            <canvas id="firmaRevisa" class="firma-pad"></canvas>
+            <div class="firma-actions">
+              <span class="firma-note">Firma sobre el recuadro.</span>
+              <button type="button" class="btn-danger" data-clear-signature="firmaRevisa">Limpiar firma</button>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn-primary">Generar y descargar PDF</button>
+      <div class="footer-note">El PDF incluye encabezado y pie en negro, además de una barra visual para clasificación, impacto y estado.</div>
+    </form>
+  </div>
+
+  <script>
+    const DOC_CODIGO_FIJO = "GC-RE-010";
+    const DOC_VERSION_FIJA = "1";
+    const DOC_FECHA_ACTUALIZACION_FIJA_ISO = "2026-04-08";
+    const PROCESO_FOOTER = "Gestión de calidad";
+    const ELABORADO_POR = "Director de Calidad";
+    const REVISADO_POR = "Directora Técnica";
+    const APROBADO_POR = "Gerencia General";
+    let logoBase64 = "";
+
+    function hoyISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function limpiarTexto(texto) {
+      return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\w\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "_");
+    }
+
+    function formatearFechaVisual(fechaISO) {
+      if (!fechaISO) return "";
+      const partes = fechaISO.split("-");
+      if (partes.length !== 3) return fechaISO;
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function getChipClassByClasificacion(valor) {
+      if (valor === "Crítica") return "chip-red";
+      if (valor === "Mayor") return "chip-yellow";
+      if (valor === "Menor") return "chip-blue";
+      return "chip-gray";
+    }
+
+    function getChipClassByEstado(valor) {
+      if (valor === "Cerrada") return "chip-green";
+      if (valor === "En acción") return "chip-yellow";
+      if (valor === "En análisis") return "chip-blue";
+      if (valor === "Abierta") return "chip-red";
+      return "chip-gray";
+    }
+
+    function getChipClassByImpacto(valor) {
+      if (["Producto", "Regulatorio", "Trazabilidad"].includes(valor)) return "chip-red";
+      if (["Proceso", "Cliente", "Proveedor"].includes(valor)) return "chip-yellow";
+      if (["Documental"].includes(valor)) return "chip-blue";
+      return "chip-gray";
+    }
+
+    function actualizarResumenVisual() {
+      const clasificacion = document.getElementById("clasificacionNc").value;
+      const impacto = document.getElementById("impactoNc").value;
+      const estado = document.getElementById("estadoNc").value;
+      const area = document.getElementById("area").value;
+
+      const chipClasificacion = document.getElementById("chipClasificacion");
+      const chipImpacto = document.getElementById("chipImpacto");
+      const chipEstado = document.getElementById("chipEstado");
+      const chipArea = document.getElementById("chipArea");
+
+      chipClasificacion.className = `chip ${getChipClassByClasificacion(clasificacion)}`;
+      chipClasificacion.textContent = clasificacion || "Sin definir";
+
+      chipImpacto.className = `chip ${getChipClassByImpacto(impacto)}`;
+      chipImpacto.textContent = impacto || "Sin definir";
+
+      chipEstado.className = `chip ${getChipClassByEstado(estado)}`;
+      chipEstado.textContent = estado || "Sin definir";
+
+      chipArea.className = "chip chip-blue";
+      chipArea.textContent = area || "Sin definir";
+    }
+
+    function resizeSignatureCanvas(canvas) {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = canvas.getBoundingClientRect();
+      const oldData = canvas.toDataURL();
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(ratio, ratio);
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#0f2740";
+      if (oldData && oldData !== "data:,") {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = oldData;
+      }
+    }
+
+    function setupSignaturePad(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext("2d");
+      let drawing = false;
+
+      function getPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches?.[0]?.clientX ?? evt.clientX;
+        const clientY = evt.touches?.[0]?.clientY ?? evt.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function start(evt) {
+        evt.preventDefault();
+        drawing = true;
+        const pos = getPos(evt);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function move(evt) {
+        if (!drawing) return;
+        evt.preventDefault();
+        const pos = getPos(evt);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function stop() {
+        drawing = false;
+      }
+
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      canvas.addEventListener("mouseup", stop);
+      canvas.addEventListener("mouseleave", stop);
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      canvas.addEventListener("touchend", stop);
+
+      return { canvas, ctx };
+    }
+
+    function canvasVacio(canvas) {
+      const ctx = canvas.getContext("2d");
+      const image = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i = 3; i < image.length; i += 4) {
+        if (image[i] !== 0) return false;
+      }
+      return true;
+    }
+
+    async function cargarLogoBase64DesdeRuta(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL("image/png"));
+          } catch {
+            resolve("");
+          }
+        };
+        img.onerror = function () { resolve(""); };
+        img.src = `${url}?v=${Date.now()}`;
+      });
+    }
+
+    async function intentarCargaAutomaticaLogo() {
+      const logoAuto = await cargarLogoBase64DesdeRuta("./logo.png.jpg");
+      if (logoAuto) {
+        logoBase64 = logoAuto;
+      }
+    }
+
+    function colorPdfClasificacion(valor) {
+      if (valor === "Crítica") return { fill: [198, 57, 43], text: [255, 255, 255] };
+      if (valor === "Mayor") return { fill: [214, 139, 0], text: [255, 255, 255] };
+      if (valor === "Menor") return { fill: [0, 68, 129], text: [255, 255, 255] };
+      return { fill: [130, 140, 150], text: [255, 255, 255] };
+    }
+
+    function colorPdfImpacto(valor) {
+      if (["Producto", "Regulatorio", "Trazabilidad"].includes(valor)) return { fill: [198, 57, 43], text: [255, 255, 255] };
+      if (["Proceso", "Cliente", "Proveedor"].includes(valor)) return { fill: [214, 139, 0], text: [255, 255, 255] };
+      if (valor === "Documental") return { fill: [0, 68, 129], text: [255, 255, 255] };
+      return { fill: [130, 140, 150], text: [255, 255, 255] };
+    }
+
+    function colorPdfEstado(valor) {
+      if (valor === "Cerrada") return { fill: [31, 143, 77], text: [255, 255, 255] };
+      if (valor === "En acción") return { fill: [214, 139, 0], text: [255, 255, 255] };
+      if (valor === "En análisis") return { fill: [0, 68, 129], text: [255, 255, 255] };
+      if (valor === "Abierta") return { fill: [198, 57, 43], text: [255, 255, 255] };
+      return { fill: [130, 140, 150], text: [255, 255, 255] };
+    }
+
+    function dibujarHeader(doc, logo, dataDoc) {
+      doc.setDrawColor(0, 0, 0);
+      doc.setLineWidth(0.4);
+      doc.rect(10, 10, 190, 24);
+      doc.line(55, 10, 55, 34);
+      doc.line(145, 10, 145, 34);
+      doc.line(183, 10, 183, 34);
+      doc.line(145, 18, 200, 18);
+      doc.line(145, 26, 200, 26);
+
+      if (logo) {
+        try {
+          doc.addImage(logo, "PNG", 13, 13, 38, 18);
+        } catch (error) {
+          console.warn("No fue posible insertar el logo en el PDF.", error);
+        }
+      }
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.3);
+      doc.setTextColor(0, 0, 0);
+      doc.text("REGISTRO DE NO CONFORMES", 100, 22, { align: "center" });
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.8);
+      doc.text("Fecha de actualización", 164, 15, { align: "center" });
+      doc.text("Código", 164, 23, { align: "center" });
+      doc.text("Versión", 164, 31, { align: "center" });
+
+      doc.setFont("helvetica", "normal");
+      doc.text(formatearFechaVisual(dataDoc.fechaActualizacion) || "", 191.5, 15, { align: "center" });
+      doc.text(dataDoc.codigoDocumento || "", 191.5, 23, { align: "center" });
+      doc.text(dataDoc.versionDocumento || "", 191.5, 31, { align: "center" });
+    }
+
+    function dibujarFooter(doc, dataDoc, page, totalPages) {
+      doc.setDrawColor(0, 0, 0);
+      doc.line(10, 282, 200, 282);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(6.8);
+      doc.setTextColor(0, 0, 0);
+
+      const linea1 = `Copia controlada: ${dataDoc.copiaControlada || "Sí"} | Proceso: ${dataDoc.procesoFooter || ""}`;
+      const linea2 = `Elaborado por: ${dataDoc.elaboradoPor || ""} | Revisado por: ${dataDoc.revisadoPor || ""} | Aprobado por: ${dataDoc.aprobadoPor || ""}`;
+
+      doc.text(linea1, 10, 287);
+      doc.text(linea2, 10, 291);
+      doc.text(`Página ${page} de ${totalPages}`, 195, 291, { align: "right" });
+      doc.setTextColor(0, 0, 0);
+    }
+
+    function dibujarEstadoVisual(doc, dataDoc) {
+      const clasificacion = colorPdfClasificacion(dataDoc.clasificacionNc);
+      const impacto = colorPdfImpacto(dataDoc.impactoNc);
+      const estado = colorPdfEstado(dataDoc.estadoNc);
+
+      doc.setFillColor(238, 244, 250);
+      doc.roundedRect(10, 38, 190, 14, 3, 3, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.2);
+      doc.setTextColor(0, 0, 0);
+      doc.text("Estado visual del registro", 14, 46.5);
+
+      doc.setFillColor(...clasificacion.fill);
+      doc.roundedRect(72, 40.5, 38, 9, 2.5, 2.5, "F");
+      doc.setTextColor(...clasificacion.text);
+      doc.text(dataDoc.clasificacionNc || "Sin definir", 91, 46.5, { align: "center" });
+
+      doc.setFillColor(...impacto.fill);
+      doc.roundedRect(116, 40.5, 34, 9, 2.5, 2.5, "F");
+      doc.setTextColor(...impacto.text);
+      doc.text(dataDoc.impactoNc || "Sin definir", 133, 46.5, { align: "center" });
+
+      doc.setFillColor(...estado.fill);
+      doc.roundedRect(156, 40.5, 32, 9, 2.5, 2.5, "F");
+      doc.setTextColor(...estado.text);
+      doc.text(dataDoc.estadoNc || "Sin definir", 172, 46.5, { align: "center" });
+
+      doc.setTextColor(0, 0, 0);
+    }
+
+    function validarFormulario() {
+      if (canvasVacio(firmaReportaPad.canvas) || canvasVacio(firmaRecibePad.canvas)) {
+        alert("Debes capturar las dos firmas antes de generar el PDF.");
+        return false;
+      }
+      return true;
+    }
+
+    const firmaReportaPad = setupSignaturePad("firmaReporta");
+    const firmaRecibePad = setupSignaturePad("firmaRevisa");
+
+    function ajustarFirmas() {
+      resizeSignatureCanvas(firmaReportaPad.canvas);
+      resizeSignatureCanvas(firmaRecibePad.canvas);
+    }
+
+    document.querySelectorAll("[data-clear-signature]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-clear-signature");
+        const canvas = document.getElementById(target);
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      });
+    });
+
+    ["clasificacionNc", "impactoNc", "estadoNc", "area"].forEach(id => {
+      document.getElementById(id).addEventListener("change", actualizarResumenVisual);
+      document.getElementById(id).addEventListener("input", actualizarResumenVisual);
+    });
+
+    document.getElementById("fechaReporte").value = hoyISO();
+    intentarCargaAutomaticaLogo();
+    ajustarFirmas();
+    actualizarResumenVisual();
+    window.addEventListener("resize", ajustarFirmas);
+
+    document.getElementById("formNoConforme").addEventListener("submit", function(evt) {
+      evt.preventDefault();
+      if (!validarFormulario()) return;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF("p", "mm", "a4");
+
+      const dataDoc = {
+        codigoDocumento: DOC_CODIGO_FIJO,
+        versionDocumento: DOC_VERSION_FIJA,
+        fechaActualizacion: DOC_FECHA_ACTUALIZACION_FIJA_ISO,
+        copiaControlada: "Sí",
+        procesoFooter: PROCESO_FOOTER,
+        elaboradoPor: ELABORADO_POR,
+        revisadoPor: REVISADO_POR,
+        aprobadoPor: APROBADO_POR,
+        fechaReporte: document.getElementById("fechaReporte").value,
+        area: document.getElementById("area").value.trim(),
+        reportadoPor: document.getElementById("reportadoPor").value.trim(),
+        cargoReporta: document.getElementById("cargoReporta").value.trim(),
+        origenNc: document.getElementById("origenNc").value,
+        clasificacionNc: document.getElementById("clasificacionNc").value,
+        impactoNc: document.getElementById("impactoNc").value,
+        estadoNc: document.getElementById("estadoNc").value,
+        recibidoPor: document.getElementById("recibidoPor").value.trim(),
+        descripcionNc: document.getElementById("descripcionNc").value.trim(),
+        evidenciaObjetiva: document.getElementById("evidenciaObjetiva").value.trim(),
+        disposicionProducto: document.getElementById("disposicionProducto").value.trim(),
+        contencionInmediata: document.getElementById("contencionInmediata").value.trim(),
+        analisisCausa: document.getElementById("analisisCausa").value.trim()
+      };
+
+      dibujarHeader(doc, logoBase64, dataDoc);
+      dibujarEstadoVisual(doc, dataDoc);
+
+      doc.autoTable({
+        startY: 56,
+        body: [
+          [
+            { content: "Fecha reporte", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            formatearFechaVisual(dataDoc.fechaReporte),
+            { content: "Área", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            dataDoc.area
+          ],
+          [
+            { content: "Origen", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            dataDoc.origenNc,
+            { content: "Reportado por", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            dataDoc.reportadoPor
+          ],
+          [
+            { content: "Cargo", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            dataDoc.cargoReporta,
+            { content: "Estado", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            { content: dataDoc.estadoNc || "", styles: { fillColor: colorPdfEstado(dataDoc.estadoNc).fill, textColor: colorPdfEstado(dataDoc.estadoNc).text } }
+          ],
+          [
+            { content: "Clasificación", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            { content: dataDoc.clasificacionNc || "", styles: { fillColor: colorPdfClasificacion(dataDoc.clasificacionNc).fill, textColor: colorPdfClasificacion(dataDoc.clasificacionNc).text } },
+            { content: "Impacto", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            { content: dataDoc.impactoNc || "", styles: { fillColor: colorPdfImpacto(dataDoc.impactoNc).fill, textColor: colorPdfImpacto(dataDoc.impactoNc).text } }
+          ],
+          [
+            { content: "Recibido por", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            dataDoc.recibidoPor || "",
+            { content: "", styles: { fillColor: [255, 255, 255] } },
+            ""
+          ]
+        ],
+        theme: "grid",
+        styles: {
+          fontSize: 8.2,
+          cellPadding: 2.5,
+          lineColor: [170, 180, 190],
+          lineWidth: 0.2,
+          overflow: "linebreak",
+          valign: "middle"
+        },
+        columnStyles: {
+          0: { cellWidth: 38 },
+          1: { cellWidth: 57 },
+          2: { cellWidth: 38 },
+          3: { cellWidth: 57 }
+        },
+        margin: { left: 10, right: 10 },
+        didDrawPage: () => {
+          dibujarHeader(doc, logoBase64, dataDoc);
+        }
+      });
+
+      let y = doc.lastAutoTable.finalY + 8;
+
+      doc.autoTable({
+        startY: y,
+        body: [
+          [
+            { content: "Descripción", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            { content: dataDoc.descripcionNc, colSpan: 3 },
+            "",
+            ""
+          ],
+          [
+            { content: "Evidencia objetiva", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            { content: dataDoc.evidenciaObjetiva, colSpan: 3 },
+            "",
+            ""
+          ],
+          [
+            { content: "Disposición del producto / material", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            { content: dataDoc.disposicionProducto, colSpan: 3 },
+            "",
+            ""
+          ],
+          [
+            { content: "Contención inmediata", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            { content: dataDoc.contencionInmediata, colSpan: 3 },
+            "",
+            ""
+          ],
+          [
+            { content: "Análisis de causa inicial", styles: { fontStyle: "bold", fillColor: [230, 239, 247] } },
+            { content: dataDoc.analisisCausa, colSpan: 3 },
+            "",
+            ""
+          ]
+        ],
+        theme: "grid",
+        styles: {
+          fontSize: 8.1,
+          cellPadding: 2.5,
+          lineColor: [170, 180, 190],
+          lineWidth: 0.2,
+          overflow: "linebreak",
+          valign: "middle"
+        },
+        columnStyles: {
+          0: { cellWidth: 42 },
+          1: { cellWidth: 53 },
+          2: { cellWidth: 42 },
+          3: { cellWidth: 53 }
+        },
+        margin: { left: 10, right: 10 },
+        didDrawPage: () => {
+          dibujarHeader(doc, logoBase64, dataDoc);
+        }
+      });
+
+      y = doc.lastAutoTable.finalY + 16;
+      if (y + 48 > 272) {
+        doc.addPage();
+        dibujarHeader(doc, logoBase64, dataDoc);
+        y = 62;
+      }
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.2);
+      doc.setTextColor(0, 68, 129);
+      doc.text("Firmas", 10, y);
+      y += 5;
+
+      doc.addImage(firmaReportaPad.canvas.toDataURL("image/png"), "PNG", 18, y, 70, 24);
+      doc.addImage(firmaRecibePad.canvas.toDataURL("image/png"), "PNG", 118, y, 70, 24);
+      y += 30;
+
+      doc.setDrawColor(60, 60, 60);
+      doc.line(18, y, 88, y);
+      doc.line(118, y, 188, y);
+      y += 5;
+
+      doc.setTextColor(0, 0, 0);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.text("Firma de quien reporta", 53, y, { align: "center" });
+      doc.text("Firma de quien recibe la no conformidad", 153, y, { align: "center" });
+      y += 5;
+
+      doc.setFont("helvetica", "normal");
+      doc.text(`Nombre: ${dataDoc.reportadoPor || ""}`, 53, y, { align: "center" });
+      doc.text(`Nombre: ${dataDoc.recibidoPor || ""}`, 153, y, { align: "center" });
+      y += 5;
+      doc.text(`Cargo: ${dataDoc.cargoReporta || ""}`, 53, y, { align: "center" });
+
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        dibujarFooter(doc, dataDoc, i, totalPages);
+      }
+
+      const fechaArchivo = dataDoc.fechaReporte || hoyISO();
+      const nombreArchivo = `${dataDoc.codigoDocumento}_V${dataDoc.versionDocumento}_${fechaArchivo}_${limpiarTexto(dataDoc.area || "NC")}_${limpiarTexto(dataDoc.reportadoPor || "registro")}_Registro_No_Conformes.pdf`;
+      doc.save(nombreArchivo);
+
+      setTimeout(() => {
+        alert("Gracias por diligenciar este formato. El PDF descargado por favor envíalo al área de calidad para su control y seguimiento.");
+      }, 250);
+    });
+  </script>
+</body>
+</html>
